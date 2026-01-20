@@ -7,7 +7,7 @@
 #include <fstream>
 #include <regex>
 #include <sys/stat.h>
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
 #include <dirent.h>
 #else
 #include <dirent-win.h>
@@ -34,7 +34,7 @@ std::exception PLATFORM_NOT_SUPPORTED()
 }
 wchar_t *common::to_wcstr(const char *orig)
 {
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
 	throw PLATFORM_NOT_SUPPORTED();
 #else
 	size_t newsize = strlen(orig) + 1;
@@ -46,7 +46,7 @@ wchar_t *common::to_wcstr(const char *orig)
 }
 char *common::to_cstr(const wchar_t *orig, int size)
 {
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
 	throw PLATFORM_NOT_SUPPORTED();
 #else
 	char *buf = NULL;
@@ -76,7 +76,7 @@ std::string common::to_string(const wchar_t *orig)
 }
 std::wstring common::full_path(std::wstring path)
 {
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
 	throw PLATFORM_NOT_SUPPORTED();
 #else
 	const int BUFSIZE = 4096;
@@ -97,7 +97,7 @@ bool common::file_exist(const char *filename)
 }
 void common::run_file(const wchar_t *filename)
 {
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
 	throw PLATFORM_NOT_SUPPORTED();
 #else
 	throw PLATFORM_NOT_SUPPORTED(); // ShellExecuteW(GetForegroundWindow(), L"open", filename, NULL, NULL, SW_SHOWNORMAL);
@@ -105,7 +105,7 @@ void common::run_file(const wchar_t *filename)
 }
 int common::find_files(std::wstring path, std::vector<std::wstring> &files)
 {
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
 	throw PLATFORM_NOT_SUPPORTED();
 #else
 	_WDIR *dir;
@@ -189,7 +189,7 @@ char *common::strcpy(const char *source, int len)
 
 std::string common::GetLastErrorMsg(const char *lpszFunction)
 {
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
 	throw PLATFORM_NOT_SUPPORTED();
 #else
 	// Retrieve the system error message for the last-error code
@@ -336,7 +336,7 @@ char *common::exec_cmd(const char *command, char **err)
 	std::unique_ptr<char[]> result{new char[1]{}};
 	// Open pipe to file
 	FILE *pipe;
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
 	pipe = popen(cmd.c_str(), "r");
 #else
 	pipe = _popen(cmd.c_str(), "r");
@@ -357,7 +357,7 @@ char *common::exec_cmd(const char *command, char **err)
 		temp[newsize - 1] = '\0';
 		result.reset(temp);
 	}
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
 	pclose(pipe);
 #else
 	_pclose(pipe);

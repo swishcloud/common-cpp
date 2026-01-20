@@ -25,6 +25,7 @@ namespace common
         {
 
         public:
+            virtual ~MONITOR()=default;
             using onchange = void (*)(change *change, void *obj);
             virtual void watch(std::string path_to_watch) = 0;
             virtual void read_async(onchange onchange, void *obj) = 0;
