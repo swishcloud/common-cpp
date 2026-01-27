@@ -365,47 +365,79 @@ char *common::exec_cmd(const char *command, char **err)
 	delete (err_str);
 	return result.release();
 } // namespace filesync
-
 std::string common::file_md5(const char *filename)
 {
-#ifdef __aarch64__
-	throw PLATFORM_NOT_SUPPORTED();
-#endif
-	if (!std::filesystem::exists(filename))
+	if (!filename)
 	{
-		throw exception("failed to calculate md5 due to the file does not exist.");
+		return {};
 	}
-	if (std::filesystem::file_size(filename) == 0)
-		return "d41d8cd98f00b204e9800998ecf8427e";
-	char *err{};
-	std::string cmd;
-	if (linux_os)
-		cmd = common::string_format("md5sum '%s'", filename);
-	else
-		cmd = common::string_format("certutil -hashfile \"%s\" MD5", filename);
-	char *cmd_resut = exec_cmd(cmd.c_str(), &err);
-	std::cmatch m{};
-	std::regex reg;
-	if (linux_os)
+
+	FILE *file = std::fopen(filename, "rb");
+	if (!file)
 	{
-		reg = "^([a-z\\d]{32})";
+		return {};
 	}
-	else
+
+	EVP_MD_CTX *ctx = EVP_MD_CTX_new();
+	if (!ctx)
 	{
-		reg = "\\n([a-z\\d]{32})";
-	};
-	if (!std::regex_search(cmd_resut, m, reg))
-	{
-		auto e_str = common::string_format("getting uuid failed.%s", cmd_resut);
-		delete[] (err);
-		delete[] (cmd_resut);
-		throw exception(e_str);
+		std::fclose(file);
+		return {};
 	}
-	std::string md5 = m[1].str();
-	delete[] (err);
-	delete[] (cmd_resut);
-	return md5;
+
+	if (EVP_DigestInit_ex(ctx, EVP_md5(), nullptr) != 1)
+	{
+		EVP_MD_CTX_free(ctx);
+		std::fclose(file);
+		return {};
+	}
+
+	unsigned char buffer[64 * 1024];
+	size_t bytes_read = 0;
+
+	while ((bytes_read = std::fread(buffer, 1, sizeof(buffer), file)) > 0)
+	{
+		if (EVP_DigestUpdate(ctx, buffer, bytes_read) != 1)
+		{
+			EVP_MD_CTX_free(ctx);
+			std::fclose(file);
+			return {};
+		}
+	}
+
+	if (ferror(file))
+	{
+		EVP_MD_CTX_free(ctx);
+		std::fclose(file);
+		return {};
+	}
+
+	unsigned char digest[EVP_MAX_MD_SIZE];
+	unsigned int digest_len = 0;
+
+	if (EVP_DigestFinal_ex(ctx, digest, &digest_len) != 1)
+	{
+		EVP_MD_CTX_free(ctx);
+		std::fclose(file);
+		return {};
+	}
+
+	EVP_MD_CTX_free(ctx);
+	std::fclose(file);
+
+	static const char hex[] = "0123456789abcdef";
+	std::string result;
+	result.reserve(digest_len * 2);
+
+	for (unsigned int i = 0; i < digest_len; ++i)
+	{
+		result.push_back(hex[(digest[i] >> 4) & 0xF]);
+		result.push_back(hex[digest[i] & 0xF]);
+	}
+
+	return result;
 }
+
 std::string common::file_sha256(const char *filename)
 {
 	std::ifstream file(filename, std::ios::binary);
