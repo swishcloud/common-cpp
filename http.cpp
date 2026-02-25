@@ -1,6 +1,6 @@
 #include <http.h>
 #define USER_AGENT "BY_ALLEN"
-//#include <Shlwapi.h>
+// #include <Shlwapi.h>
 #include <ctype.h>
 #define TIMEOUT 120
 using std::placeholders::_1;
@@ -34,7 +34,7 @@ http::value::value(const char *v) : vt{2}, str_v{common::strcpy(v)}
 }
 http::value::~value()
 {
-    delete[](this->str_v);
+    delete[] (this->str_v);
     this->str_v = NULL;
 }
 const char *http::value::str()
@@ -108,7 +108,7 @@ namespace common
             auto part = common::string_format("--%s\nContent-Disposition:form-data;name=\"%s\"\n\n"
                                               "%s\n",
                                               boundary, block.name, block.v.str());
-            //std::cout << part << std::endl;
+            // std::cout << part << std::endl;
             multipart.append(part);
         }
         multipart.append(common::string_format("--%s--", boundary));
@@ -124,16 +124,25 @@ namespace common
     }
     void http_client::POST(std::string target, std::string parameters, std::string token)
     {
+        post(target, "application/x-www-form-urlencoded", parameters, token);
+    }
+    void http_client::POST_JSON(std::string target, std::string parameters, std::string token)
+    {
+        post(target, "application/json", parameters, token);
+    }
+    void http_client::post(std::string target, std::string content_type, std::string parameters, std::string token)
+    {
         this->req = {boost_http::verb::post, target, 11};
         this->req.set(boost_http::field::host, host);
         this->req.set(boost_http::field::user_agent, USER_AGENT);
-        this->req.set(boost_http::field::content_type, "application/x-www-form-urlencoded");
+        this->req.set(boost_http::field::content_type, content_type);
         this->req.set(boost_http::field::accept, "application/json");
         this->req.set(boost_http::field::content_length, common::string_format("%d", parameters.size()));
         this->req.set(boost_http::field::authorization, common::string_format("Bearer %s", token.c_str()));
         this->req.body() = parameters;
         connect();
     }
+
     void http_client::connect()
     {
         this->error = "";
@@ -171,8 +180,7 @@ namespace common
                                                                                              {
                                                                                                  this->error = common::string_format("async connect failed with error:%s", error.message().c_str());
                                                                                              }
-                                                                                         });
-                                });
+                                                                                         }); });
     }
     void http_client::handshake()
     {
@@ -186,8 +194,7 @@ namespace common
                                             else
                                             {
                                                 this->error = common::string_format("async handshake failed with error:%s", error.message().c_str());
-                                            }
-                                        });
+                                            } });
     }
 
     void http_client::send_request()
@@ -197,7 +204,7 @@ namespace common
                                 {
                                     if (!error)
                                     {
-                                        //filesync::print_debug("async write succeed.");
+                                        // filesync::print_debug("async write succeed.");
                                         receive_response(length);
                                     }
                                     else
@@ -224,7 +231,6 @@ namespace common
                                    else
                                    {
                                        this->error = common::string_format("async read failed with error:%s", error.message().c_str());
-                                   }
-                               });
+                                   } });
     }
 }; // namespace common

@@ -74,6 +74,7 @@ namespace common
         void GET(std::string target, std::string parameters, std::string token);
         void POST(std::vector<http::data_block> data);
         void POST(std::string target, std::string parameters, std::string token);
+        void POST_JSON(std::string target, std::string parameters, std::string token);
         void PUT(std::string target, std::string parameters, std::string token);
         std::string resp_text;
         common::error error;
@@ -96,6 +97,7 @@ namespace common
         void send_request();
 
         void receive_response(std::size_t length);
+        void post(std::string target, std::string content_type, std::string parameters, std::string token);
     };
 } // namespace common
 #endif
