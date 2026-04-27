@@ -26,14 +26,13 @@ namespace http
     class value
     {
     private:
-        const int vt{};
-        int integer_v{};
-        char *str_v{};
+        char _str[256];
 
     public:
         value(const value &a);
         value(int v);
         value(const char *v);
+        value(size_t v);
         ~value();
 
     public:

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.8)
-cmake_policy(SET CMP0144 NEW)
-cmake_policy(SET CMP0167 NEW)
+#cmake_policy(SET CMP0144 NEW)
+#cmake_policy(SET CMP0167 NEW)
 project(COMMON VERSION 0.1.1)
 enable_testing()
 set(Boost_USE_STATIC_LIBS on)

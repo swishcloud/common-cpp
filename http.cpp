@@ -19,40 +19,31 @@ void http::UrlValues::add(std::string name, http::value value)
     str.append(name).append("=").append(common::url_encode(value.str()));
 }
 
-http::value::value(const value &a) : vt{a.vt}
+http::value::value(const value &a)
 {
-    this->integer_v = a.integer_v;
-    this->str_v = common::strcpy(a.str_v);
+    memcpy(_str, a._str, sizeof(this->_str));
 }
 
-http::value::value(int v) : vt{1}, integer_v{v}
+http::value::value(int v)
 {
+    sprintf(this->_str, "%d", v);
 }
-
-http::value::value(const char *v) : vt{2}, str_v{common::strcpy(v)}
+http::value::value(size_t v)
 {
+    sprintf(this->_str, "%zu", v);
+}
+http::value::value(const char *v)
+{
+    strncpy(this->_str, v, sizeof(this->_str) - 1);
+    this->_str[sizeof(this->_str) - 1] = '\0';
 }
 http::value::~value()
 {
-    delete[] (this->str_v);
-    this->str_v = NULL;
 }
 const char *http::value::str()
 {
-    if (this->vt == 1)
-    {
-        return common::strcpy(common::string_format("%d", this->integer_v).c_str());
-    }
-    else if (this->vt == 2)
-    {
-        return this->str_v;
-    }
-    else
-    {
-        throw common::exception("invalid vt value.");
-    }
+    return this->_str;
 }
-
 http::data_block::data_block(const char *name, value value) : name{name}, v{value}
 {
 }
