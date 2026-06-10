@@ -26,7 +26,7 @@ namespace http
     class value
     {
     private:
-        char _str[256];
+        char *_str;
 
     public:
         value(const value &a);

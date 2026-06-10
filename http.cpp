@@ -21,24 +21,26 @@ void http::UrlValues::add(std::string name, http::value value)
 
 http::value::value(const value &a)
 {
-    memcpy(_str, a._str, sizeof(this->_str));
+    _str = common::strcpy(a._str);
 }
 
 http::value::value(int v)
 {
+    _str = new char[256];
     sprintf(this->_str, "%d", v);
 }
 http::value::value(size_t v)
 {
+    _str = new char[256];
     sprintf(this->_str, "%zu", v);
 }
 http::value::value(const char *v)
 {
-    strncpy(this->_str, v, sizeof(this->_str) - 1);
-    this->_str[sizeof(this->_str) - 1] = '\0';
+    _str = common::strcpy(v);
 }
 http::value::~value()
 {
+    delete[] _str;
 }
 const char *http::value::str()
 {
@@ -99,7 +101,6 @@ namespace common
             auto part = common::string_format("--%s\nContent-Disposition:form-data;name=\"%s\"\n\n"
                                               "%s\n",
                                               boundary, block.name, block.v.str());
-            // std::cout << part << std::endl;
             multipart.append(part);
         }
         multipart.append(common::string_format("--%s--", boundary));
