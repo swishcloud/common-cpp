@@ -76,6 +76,7 @@ namespace common
         void POST_JSON(std::string target, std::string parameters, std::string token);
         void PUT(std::string target, std::string parameters, std::string token);
         std::string resp_text;
+        int resp_status;
         common::error error;
 
     private:

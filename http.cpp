@@ -52,10 +52,10 @@ http::data_block::data_block(const char *name, value value) : name{name}, v{valu
 namespace common
 {
     http_client::http_client(std::string host, std::string port, std::string target, std::string token)
-        : host{host}, port{port}, target{target}, token{token}
+        : host{host}, port{port}, target{target}, token{token}, resp_status(0)
     {
     }
-    http_client::http_client(std::string host, int port) : host{host}, port{common::string_format("%d", port)}
+    http_client::http_client(std::string host, int port) : http_client(host, common::string_format("%d", port), "", "")
     {
     }
     http_client::~http_client() noexcept(false)
@@ -218,6 +218,7 @@ namespace common
                                    {
                                        //filesync::print_debug("async read succeed.");
                                        this->resp_text = beast::buffers_to_string(this->res.body().data());
+                                       this->resp_status=this->res.result_int();
                                        //filesync::print_debug(common::string_format("HTTP RESPONSE:[%s]", this->resp_text.c_str()));
                                    }
                                    else
