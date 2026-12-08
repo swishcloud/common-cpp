@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <unistd.h>
 #include <thread>
+#include <climits>
 namespace common
 {
     namespace monitor
