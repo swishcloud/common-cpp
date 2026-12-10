@@ -613,16 +613,13 @@ void common::formalize_path(std::string &path)
 {
 	char char_to_replace;
 	char new_char;
-	if (linux_os)
-	{
-		char_to_replace = '\\';
-		new_char = '/';
-	}
-	else
-	{
-		char_to_replace = '/';
-		new_char = '\\';
-	}
+#if defined(__linux__) || defined(__APPLE__)
+	char_to_replace = '\\';
+	new_char = '/';
+#else
+	char_to_replace = '/';
+	new_char = '\\';
+#endif
 	std::replace(path.begin(), path.end(), char_to_replace, new_char);
 }
 std::string common::trim_right(std::string str, std::string cutset)
