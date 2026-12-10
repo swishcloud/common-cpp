@@ -527,10 +527,11 @@ void common::movebycmd(std::string source, std::string destination)
 	formalize_path(destination);
 	char *err{};
 	std::string cmd;
-	if (linux_os)
-		cmd = common::string_format("mv -f '%s' '%s'", source.c_str(), destination.c_str());
-	else
-		cmd = common::string_format("move /Y \"%s\" \"%s\"", source.c_str(), destination.c_str());
+#if defined(__linux__) || defined(__APPLE__)
+	cmd = common::string_format("mv -f '%s' '%s'", source.c_str(), destination.c_str());
+#else
+	cmd = common::string_format("move /Y \"%s\" \"%s\"", source.c_str(), destination.c_str());
+#endif
 	std::string cmd_result = std::unique_ptr<char[]>{exec_cmd(cmd.c_str(), &err)}.get();
 	std::unique_ptr<char[]> u{err};
 	if (err != NULL)
