@@ -528,7 +528,7 @@ void common::movebycmd(std::string source, std::string destination)
 	char *err{};
 	std::string cmd;
 	if (linux_os)
-		cmd = common::string_format("mv '%s' '%s' -f", source.c_str(), destination.c_str());
+		cmd = common::string_format("mv -f '%s' '%s'", source.c_str(), destination.c_str());
 	else
 		cmd = common::string_format("move /Y \"%s\" \"%s\"", source.c_str(), destination.c_str());
 	std::string cmd_result = std::unique_ptr<char[]>{exec_cmd(cmd.c_str(), &err)}.get();
