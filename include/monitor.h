@@ -58,6 +58,18 @@ namespace common
             void watch(std::string path_to_watch) override;
             void read_async(onchange onchange, void *obj) override;
         };
+
+        class darwin_monitor : public MONITOR
+        {
+        public:
+            MONITOR::onchange onchange_cb;
+            std::string path_to_watch;
+            void *obj;
+            darwin_monitor();
+            ~darwin_monitor();
+            void watch(std::string path_to_watch) override;
+            void read_async(onchange onchange, void *obj) override;
+        };
     } // namespace monitor
 } // namespace common
 #endif

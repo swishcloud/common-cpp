@@ -81,7 +81,9 @@ endif ()
 
 if (${CMAKE_SYSTEM_NAME} MATCHES "Linux")
     add_library(${TARGET_NAME} SHARED common.cpp http.cpp linux_monitor.cpp)
-elseif (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "iOS")
+elseif (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+    add_library(${TARGET_NAME} STATIC common.cpp http.cpp darwin_monitor.cpp)
+elseif (${CMAKE_SYSTEM_NAME} MATCHES "iOS")
     add_library(${TARGET_NAME} STATIC common.cpp http.cpp)
 elseif (${CMAKE_SYSTEM_NAME} MATCHES "Android")
     add_library(${TARGET_NAME} SHARED common.cpp http.cpp)
@@ -93,6 +95,9 @@ set_target_properties(${TARGET_NAME} PROPERTIES OUTPUT_NAME ${OUTPUT_NAME}-$<CON
 target_include_directories(${TARGET_NAME} PUBLIC "${Boost_INCLUDE_DIRS}"
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/>)
 target_link_libraries(${TARGET_NAME} PUBLIC OpenSSL::Crypto OpenSSL::SSL)
+if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+    target_link_libraries(${TARGET_NAME} PUBLIC "-framework CoreServices")
+endif ()
 install(DIRECTORY include/ DESTINATION include FILES_MATCHING REGEX "[^/]*.h$")
 install(TARGETS ${TARGET_NAME} EXPORT ${EXPORT_TARGET_NAME}
     LIBRARY DESTINATION lib RENAME XX
