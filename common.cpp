@@ -663,3 +663,24 @@ void common::create_random_file(const std::filesystem::path &path, size_t size)
 		written += to_write;
 	}
 }
+common::error common::read_file(const std::filesystem::path &path, std::string &content)
+{
+	std::ifstream file(path, std::ios::binary | std::ios::ate);
+	if (!file.is_open())
+	{
+		return common::error("Failed to open file: " + path.string());
+	}
+	std::streamsize size = file.tellg();
+	if (size < 0)
+	{
+		return common::error("Failed to determine file size: " + path.string());
+	}
+	file.seekg(0, std::ios::beg);
+	content.assign(static_cast<size_t>(size), '\0');
+	if (size > 0 && !file.read(&content[0], size))
+	{
+		content.clear();
+		return common::error("Failed to read file: " + path.string());
+	}
+	return common::error();
+}
